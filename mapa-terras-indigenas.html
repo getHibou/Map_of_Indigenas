@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa interativo das Terras Indígenas</title>
+<meta name="claude:search" content="Mapa interativo das 637 Terras Indígenas do Brasil a partir do cadastro oficial da FUNAI. É possível aproximar, arrastar, buscar por nome, povo ou município, filtrar por UF e colorir as terras por fase da demarcação, modalidade, região, área, faixa de fronteira ou data de atualização. Mapa coroplético com painel lateral de detalhes e tabela ordenável.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#14201a,#e8eee9);--mut:light-dark(#56635a,#a3b0a7);--line:light-dark(#dcdcd2,#2c3830);--card:light-dark(#f6f5f0,#18211c);--land:light-dark(#ece6d8,#24302a);--band:light-dark(#173d2c,#10291e);--bandink:#eef4ef;--acc:light-dark(#c8402b,#f0705a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:var(--bandink);padding:24px 0 20px}
+header h1{font-size:clamp(26px,3.3vw,40px);max-width:32ch}
+header p{margin:10px 0 0;max-width:64ch;color:#c9d6cd;font-size:16px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}
+.kpis div{display:flex;flex-direction:column}
+.kpis b{font:700 clamp(20px,2.4vw,26px)/1.1 "Inter Tight",sans-serif}
+.kpis span{font-size:13px;color:#b8c7bd}
+</style>
+<header>
+  <div class="wrap">
+    <a href="index.html" style="display:inline-block;color:#c9d6cd;font-size:14px;margin-bottom:10px;text-decoration:none">← Todos os mapas</a>
+    <h1>487 das 637 Terras Indígenas estão regularizadas; 150 ainda esperam o fim da demarcação</h1>
+    <p>Cada polígono é uma Terra Indígena do cadastro oficial da FUNAI. Aproxime, arraste, busque por nome, povo ou município e clique numa terra para ver os detalhes.</p>
+    <div class="kpis">
+      <div><b>637</b><span>Terras Indígenas no cadastro</span></div>
+      <div><b>118,7 mi ha</b><span>cerca de 14% do território nacional</span></div>
+      <div><b>90%</b><span>dessa área já regularizada</span></div>
+      <div><b>193</b><span>em faixa de fronteira</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;padding:16px 0 12px}
+.tools label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:999px;cursor:pointer;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.srch{position:relative;flex:1 1 240px}
+.srch input,.tools select{width:100%;min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tools select{width:auto;min-width:120px}
+#sugs{position:absolute;z-index:9;top:100%;left:0;right:0;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px -10px #0005}
+#sugs:empty{display:none}
+#sugs li{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+#sugs li small{display:block;color:var(--mut)}
+#sugs li:hover,#sugs li.on{background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:0}
+.chips button{border:1px solid var(--acc);color:var(--acc);background:none;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+</style>
+<section class="wrap">
+  <div class="tools">
+    <div>
+      <div style="font-size:13px;color:var(--mut);margin-bottom:4px">Colorir por</div>
+      <div class="seg" id="modes" role="group" aria-label="Colorir por">
+        <button data-m="fase" aria-pressed="true">Fase da demarcação</button>
+        <button data-m="modalidade" aria-pressed="false">Modalidade</button>
+        <button data-m="regiao" aria-pressed="false">Região</button>
+        <button data-m="area" aria-pressed="false">Área</button>
+        <button data-m="fronteira" aria-pressed="false">Fronteira</button>
+        <button data-m="atual" aria-pressed="false">Última atualização</button>
+      </div>
+    </div>
+    <label class="srch">Buscar terra, povo ou município
+      <input id="q" type="search" autocomplete="off" placeholder="ex.: Yanomami, Guarani, Dourados">
+      <ul id="sugs" role="listbox"></ul>
+    </label>
+    <label>UF<select id="uf"><option value="">Todas</option></select></label>
+  </div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;padding-block:10px 24px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--card);border-radius:16px;overflow:hidden;aspect-ratio:1/1;max-height:84vh;touch-action:none}
+#map{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+#map.drag{cursor:grabbing}
+#map .br{fill:var(--land);stroke:light-dark(#c9c0ac,#3a4a40);stroke-width:1;vector-effect:non-scaling-stroke}
+#map path.ti{stroke:light-dark(#ffffff,#0f1512);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
+#map .dot{stroke:light-dark(#fff,#0f1512);stroke-width:.8;vector-effect:non-scaling-stroke;cursor:pointer}
+#map .off{opacity:.1;pointer-events:none}
+#map .sel{stroke:var(--acc)!important;stroke-width:3!important}
+#map .hov{stroke:var(--ink);stroke-width:1.6}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer;line-height:1}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 8px;border-radius:6px}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;max-width:260px;box-shadow:0 10px 30px -12px #0006;display:none;z-index:5}
+#tip b{display:block;font-size:14px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+aside{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px}
+.card h2{font-size:20px;margin-bottom:4px}
+.sub{font-size:14px;color:var(--mut);margin:0 0 12px}
+.leg{display:flex;flex-direction:column;gap:4px}
+.leg button{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left;background:none;border:0;padding:6px 6px;border-radius:8px;cursor:pointer;min-height:44px}
+.leg button:hover{background:var(--bg)}
+.leg i{width:16px;height:16px;border-radius:4px}
+.leg .bar{grid-column:2/4;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.leg .bar s{display:block;height:100%;text-decoration:none}
+.leg em{font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.leg button[aria-pressed=false]{opacity:.38}
+.leg button[aria-pressed=false] i{background:transparent!important;outline:2px solid var(--line)}
+.tot{display:flex;gap:24px;margin:2px 0 12px}
+.tot b{font:700 24px/1.1 "Inter Tight",sans-serif;display:block}
+.tot span{font-size:13px;color:var(--mut)}
+#det dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:14px}
+#det dt{color:var(--mut)}
+#det dd{margin:0;overflow-wrap:anywhere}
+.doc{margin-top:14px;padding:12px 14px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 10px 10px 0;font-size:14px}
+.doc small{display:block;margin-top:6px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff}
+</style>
+<section class="wrap main">
+  <div>
+    <div class="mapbox" id="box">
+      <svg id="map" viewBox="40 40 820 820" preserveAspectRatio="xMidYMid meet" aria-label="Mapa das Terras Indígenas do Brasil">
+        <g id="gbr"></g><g id="gti"></g><g id="gdot"></g>
+      </svg>
+      <div id="load">Carregando as 637 Terras Indígenas…</div>
+      <div class="zoom">
+        <button id="zin" aria-label="Aproximar">+</button>
+        <button id="zout" aria-label="Afastar">−</button>
+        <button id="zreset" aria-label="Ver o Brasil inteiro" style="font-size:15px">BR</button>
+      </div>
+      <div class="hint">Role ou faça pinça para aproximar · arraste para mover</div>
+      <div id="tip"></div>
+    </div>
+  </div>
+  <aside>
+    <div class="card" id="det" hidden></div>
+    <div class="card">
+      <h2 id="legt">Fase da demarcação</h2>
+      <p class="sub" id="legs">Clique numa categoria para esconder ou mostrar no mapa.</p>
+      <div class="tot"><div><b id="nvis">637</b><span>terras visíveis</span></div><div><b id="avis">–</b><span>hectares</span></div></div>
+      <div class="leg" id="leg"></div>
+    </div>
+  </aside>
+</section>
+
+<style>
+.list{padding-block:8px 28px}
+.list h2{font-size:26px;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;cursor:pointer;white-space:nowrap}
+th[aria-sort=ascending]::after{content:" ↑"}th[aria-sort=descending]::after{content:" ↓"}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--card)}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:14px;color:var(--mut)}
+.pager button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+</style>
+<section class="wrap list">
+  <h2>Lista das terras visíveis</h2>
+  <p class="sub">Segue os mesmos filtros do mapa. Clique numa linha para localizar a terra.</p>
+  <table class="stack" id="tab">
+    <thead><tr>
+      <th data-k="n" aria-sort="ascending">Terra Indígena</th><th data-k="e">Povos</th><th data-k="uf">UF</th>
+      <th data-k="a" class="num">Área (ha)</th><th data-k="f">Fase</th><th data-k="md">Modalidade</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="pager"><span id="pinfo"></span><button id="prev" aria-label="Página anterior">‹</button><button id="next" aria-label="Próxima página">›</button></div>
+</section>
+
+<style>
+footer{background:var(--band);color:#c9d6cd;padding:28px 0 36px;font-size:14px}
+footer h2{color:var(--bandink);font-size:20px;margin-bottom:8px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 36px}
+footer ul{margin:0;padding-left:18px}
+footer li{margin:4px 0}
+footer a{color:var(--bandink)}
+</style>
+<footer>
+  <div class="wrap cols">
+    <div>
+      <h2>De onde vêm os dados</h2>
+      <ul>
+        <li>Polígonos, nomes, povos, municípios, área, fase, modalidade, faixa de fronteira e data de atualização: GeoPackage oficial de Terras Indígenas da FUNAI (<code>geoft_terra_indigena.gpkg</code>, 637 feições, distribuído pela ANA/SNIRH), processado em 30/11/2026.</li>
+        <li>Contorno do Brasil: Natural Earth, simplificado.</li>
+        <li>Notas de contexto (23 terras): fontes indicadas em cada nota (MapBiomas/Greenpeace, CIMI, ISA, InfoAmazonia, MPF, STF e outras).</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Como ler</h2>
+      <ul>
+        <li>A fase segue a escala oficial da FUNAI: Em Estudo → Delimitada → Declarada → Encaminhada RI → Homologada → Regularizada.</li>
+        <li>A "última atualização" é a data do registro no cadastro da FUNAI, não uma data de demarcação. 230 terras não têm essa data.</li>
+        <li>Terras muito pequenas na escala do país aparecem como um ponto até você aproximar.</li>
+        <li>Uma terra pode aparecer duas vezes quando há partes em fases diferentes (ex.: área regularizada e ampliação declarada).</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Próximas camadas</h2>
+      <ul>
+        <li>Desmatamento (PRODES), focos de fogo, processos minerários (SIGMINE), estradas e distância a cidades, por terra, entram quando o pacote de dados <code>dados_ti_ice</code> for rodado com acesso às fontes oficiais.</li>
+        <li>O índice ICE foi deixado de fora deste mapa de propósito.</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const NS = 'http://www.w3.org/2000/svg';
+
+const FASES = ['Em Estudo','Delimitada','Declarada','Encaminhada RI','Homologada','Regularizada'];
+const MODAL = ['Tradicionalmente ocupada','Reserva Indígena','Dominial Indígena','Interditada'];
+const REG = ['Norte','Nordeste','Centro-Oeste','Sudeste','Sul'];
+const MODES = {
+  fase: {t:'Fase da demarcação', s:'Escala oficial da FUNAI, da fase menos à mais consolidada.', bins:FASES,
+    c:['#b8322a','#e0742c','#e8b33a','#a9c25a','#57a06a','#2e7a52'], of:t=>t.f},
+  modalidade: {t:'Modalidade', s:'Forma jurídica de reconhecimento da terra.', bins:MODAL,
+    c:['#2e7a52','#e0742c','#7a5ab8','#b8322a'], of:t=>Math.max(0, MODAL.indexOf(t.md))},
+  regiao: {t:'Região', s:'Grande região do IBGE.', bins:REG,
+    c:['#2e7a52','#e0742c','#d8a62a','#3d76b8','#8a4fa0'], of:t=>REG.indexOf(t.r)},
+  area: {t:'Área', s:'Superfície declarada no cadastro da FUNAI.',
+    bins:['Sem área informada','Até 1 mil ha','1 a 10 mil ha','10 a 100 mil ha','100 mil a 1 milhão ha','Mais de 1 milhão ha'],
+    c:['#b9b3a4','#ece3b0','#c3d98e','#7fbf72','#3c9160','#1c5e40'],
+    of:t=>!t.a?0:t.a<1e3?1:t.a<1e4?2:t.a<1e5?3:t.a<1e6?4:5},
+  fronteira: {t:'Faixa de fronteira', s:'Faixa de 150 km ao longo da fronteira terrestre, segundo a FUNAI.',
+    bins:['Fora da faixa','Na faixa de fronteira'], c:['#9fb5a5','#b8322a'], of:t=>t.fr},
+  atual: {t:'Última atualização no cadastro', s:'Data do registro na FUNAI (não é a data da demarcação).',
+    bins:['Sem data','Até 2018','2019–2020','2021–2022','2023–2024'], c:['#b9b3a4','#e8b33a','#a9c25a','#57a06a','#2e7a52'],
+    of:t=>!t.y?0:t.y<=2018?1:t.y<=2020?2:t.y<=2022?3:4}
+};
+const hidden = Object.fromEntries(Object.keys(MODES).map(k => [k, new Set()]));
+let mode = 'fase', q = '', uf = '', sel = -1, T = [], els = [], dots = [];
+let sortK = 'n', sortDir = 1, page = 0;
+const PER = 25;
+
+const svg = $('#map'), gti = $('#gti'), gdot = $('#gdot'), tip = $('#tip'), box = $('#box');
+const HOME = {x:40, y:40, w:820};
+let vb = {...HOME};
+
+function visible(t) {
+  if (uf && t.uf !== uf) return false;
+  for (const k in MODES) if (hidden[k].has(MODES[k].of(t))) return false;
+  if (q && !t._s.includes(q)) return false;
+  return true;
+}
+
+function setVB() {
+  svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.w}`);
+  const r = Math.max(0.35, 2.4 * vb.w / 820);
+  for (const d of dots) d.el.setAttribute('r', d.small(vb.w) ? r : 0);
+}
+
+function paint() {
+  const M = MODES[mode];
+  const counts = M.bins.map(() => 0), areas = M.bins.map(() => 0);
+  let n = 0, area = 0;
+  T.forEach((t, i) => {
+    const v = visible(t), b = M.of(t), col = M.c[b];
+    for (const e of els[i]) { e.setAttribute('fill', col); e.classList.toggle('off', !v); }
+    if (v) { n++; area += t.a || 0; }
+    // contagem por categoria respeita os outros filtros, não o desta legenda
+    const okOthers = (!uf || t.uf === uf) && (!q || t._s.includes(q)) &&
+      Object.keys(MODES).every(k => k === mode || !hidden[k].has(MODES[k].of(t)));
+    if (okOthers) { counts[b]++; areas[b] += t.a || 0; }
+  });
+  $('#nvis').textContent = nf.format(n);
+  $('#avis').textContent = area >= 1e6 ? (area / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mi' : nf.format(area);
+  $('#legt').textContent = M.t;
+  $('#legs').textContent = M.s + ' Clique numa categoria para esconder ou mostrar.';
+  const mx = Math.max(1, ...counts);
+  $('#leg').innerHTML = M.bins.map((lb, b) =>
+    `<button data-b="${b}" aria-pressed="${!hidden[mode].has(b)}"><i style="background:${M.c[b]}"></i><span>${esc(lb)}</span><em>${nf.format(counts[b])} · ${areas[b] >= 1e6 ? (areas[b]/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mi ha' : nf.format(areas[b]) + ' ha'}</em><span class="bar"><s style="width:${100 * counts[b] / mx}%;background:${M.c[b]}"></s></span></button>`).join('');
+  chips();
+  page = 0;
+  table();
+}
+
+function chips() {
+  const out = [];
+  for (const k in MODES) if (hidden[k].size) out.push(`<button data-c="${k}">${esc(MODES[k].t)}: ${hidden[k].size} oculta${hidden[k].size > 1 ? 's' : ''} ✕</button>`);
+  if (uf) out.push(`<button data-c="uf">UF: ${esc(uf)} ✕</button>`);
+  if (q) out.push(`<button data-c="q">Busca: “${esc($('#q').value)}” ✕</button>`);
+  if (out.length > 1) out.push(`<button data-c="all">Limpar tudo</button>`);
+  $('#chips').innerHTML = out.join('');
+}
+
+function table() {
+  const rows = T.map((t, i) => [t, i]).filter(([t]) => visible(t));
+  rows.sort(([a], [b]) => {
+    const x = a[sortK], y = b[sortK];
+    return (typeof x === 'number' ? (x || 0) - (y || 0) : String(x).localeCompare(String(y), 'pt-BR')) * sortDir;
+  });
+  const pages = Math.max(1, Math.ceil(rows.length / PER));
+  page = Math.min(page, pages - 1);
+  $('#tab tbody').innerHTML = rows.slice(page * PER, page * PER + PER).map(([t, i]) =>
+    `<tr data-i="${i}"><td><b>${esc(t.n)}</b></td><td>${esc(t.e)}</td><td>${esc(t.uf)}</td><td class="num">${t.a ? nf.format(t.a) : '–'}</td><td>${esc(FASES[t.f])}</td><td>${esc(t.md)}</td></tr>`).join('')
+    || '<tr><td colspan="6">Nenhuma terra com esses filtros.</td></tr>';
+  $('#pinfo').textContent = rows.length ? `${page * PER + 1}–${Math.min(rows.length, page * PER + PER)} de ${nf.format(rows.length)}` : '';
+  $('#prev').disabled = page === 0;
+  $('#next').disabled = page >= pages - 1;
+  document.querySelectorAll('#tab th').forEach(th => th.setAttribute('aria-sort', th.dataset.k === sortK ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'));
+}
+
+function details(i) {
+  const d = $('#det');
+  if (i < 0) { d.hidden = true; return; }
+  const t = T[i];
+  d.hidden = false;
+  d.innerHTML = `<h2>${esc(t.n)}</h2>
+    <p class="sub">${esc(t.e || 'Povo não informado')}</p>
+    <span class="pill" style="background:${MODES.fase.c[t.f]}">${esc(FASES[t.f])}</span>
+    <dl>
+      <dt>UF</dt><dd>${esc(t.uf)} · ${esc(t.r)}</dd>
+      <dt>Municípios</dt><dd>${esc((t.m || '–').replace(/,/g, ', '))}</dd>
+      <dt>Área</dt><dd>${t.a ? nf.format(t.a) + ' ha' : 'não informada'}</dd>
+      <dt>Modalidade</dt><dd>${esc(t.md)}</dd>
+      <dt>Fronteira</dt><dd>${t.fr ? 'Na faixa de fronteira' : 'Fora da faixa'}</dd>
+      <dt>Atualizada</dt><dd>${esc(t.d || 'sem data no cadastro')}</dd>
+    </dl>
+    ${t.doc ? `<div class="doc">${esc(t.doc.nota)}<small>Fonte: ${esc(t.doc.fonte)}</small></div>` : ''}
+    <div class="row"><button id="dz">Aproximar no mapa</button><button id="dx">Fechar</button></div>`;
+  $('#dz').onclick = () => zoomTo(i);
+  $('#dx').onclick = () => select(-1);
+}
+
+function select(i, zoom) {
+  if (sel >= 0) for (const e of els[sel]) e.classList.remove('sel');
+  sel = i;
+  if (i >= 0) {
+    for (const e of els[i]) { e.classList.add('sel'); e.parentNode.appendChild(e); }
+    if (zoom) zoomTo(i);
+  }
+  details(i);
+  if (i >= 0 && innerWidth <= 860 && zoom) $('#det').scrollIntoView({block: 'nearest'});
+}
+
+function zoomTo(i) {
+  const b = T[i]._b, w = Math.max(24, (b[2] - b[0]) * 1.6, (b[3] - b[1]) * 1.6);
+  vb = {x: (b[0] + b[2]) / 2 - w / 2, y: (b[1] + b[3]) / 2 - w / 2, w};
+  setVB();
+}
+
+function toSvg(cx, cy) {
+  const p = new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM().inverse());
+  return [p.x, p.y];
+}
+function zoomAt(f, x, y) {
+  const nw = Math.min(900, Math.max(6, vb.w / f)), s = nw / vb.w;
+  vb = {x: x - (x - vb.x) * s, y: y - (y - vb.y) * s, w: nw};
+  setVB();
+}
+function zoomCenter(f) { zoomAt(f, vb.x + vb.w / 2, vb.y + vb.w / 2); }
+
+// ---- interação com o mapa
+svg.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = toSvg(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.3 : 1 / 1.3, x, y); }, {passive: false});
+const ptrs = new Map();
+let moved = 0, pinch0 = 0;
+svg.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); svg.setPointerCapture(e.pointerId); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+svg.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) { hover(e); return; }
+  const prev = ptrs.get(e.pointerId);
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) {
+    const k = 1 / svg.getScreenCTM().a, dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 4) { svg.classList.add('drag'); tip.style.display = 'none'; vb.x -= dx * k; vb.y -= dy * k; setVB(); }
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch0) { const [x, y] = toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); zoomAt(dist / pinch0, x, y); }
+    pinch0 = dist; moved = 99;
+  }
+});
+const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; if (!ptrs.size) svg.classList.remove('drag'); };
+svg.addEventListener('pointerup', e => {
+  // com pointer capture o alvo é o próprio svg: procura o que está sob o dedo/cursor
+  const tgt = document.elementFromPoint(e.clientX, e.clientY)?.closest('#map [data-i]');
+  if (moved <= 4 && ptrs.size === 1) select(tgt ? +tgt.dataset.i : -1);
+  up(e);
+});
+svg.addEventListener('pointercancel', up);
+svg.addEventListener('dblclick', e => { const [x, y] = toSvg(e.clientX, e.clientY); zoomAt(2, x, y); });
+let hov = null;
+function hover(e) {
+  const tgt = e.target.closest('[data-i]');
+  if (hov && hov !== tgt) hov.classList.remove('hov');
+  hov = tgt;
+  if (!tgt) { tip.style.display = 'none'; return; }
+  tgt.classList.add('hov');
+  const t = T[+tgt.dataset.i], r = box.getBoundingClientRect();
+  tip.innerHTML = `<b>${esc(t.n)}</b>${esc(t.e)}<br>${esc(t.uf)} · ${esc(FASES[t.f])}${t.a ? ' · ' + nf.format(t.a) + ' ha' : ''}`;
+  tip.style.display = 'block';
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  tip.style.left = Math.min(x + 14, r.width - tip.offsetWidth - 8) + 'px';
+  tip.style.top = (y + 14 + tip.offsetHeight > r.height ? y - tip.offsetHeight - 10 : y + 14) + 'px';
+}
+svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; if (hov) hov.classList.remove('hov'); });
+$('#zin').onclick = () => zoomCenter(1.6);
+$('#zout').onclick = () => zoomCenter(1 / 1.6);
+$('#zreset').onclick = () => { vb = {...HOME}; setVB(); };
+
+// ---- controles
+$('#modes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  mode = b.dataset.m;
+  document.querySelectorAll('#modes button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  paint();
+});
+$('#leg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = +b.dataset.b, H = hidden[mode];
+  H.has(k) ? H.delete(k) : H.add(k);
+  paint();
+});
+$('#chips').addEventListener('click', e => {
+  const c = e.target.closest('button')?.dataset.c; if (!c) return;
+  if (c === 'uf' || c === 'all') { uf = ''; $('#uf').value = ''; }
+  if (c === 'q' || c === 'all') { q = ''; $('#q').value = ''; $('#sugs').innerHTML = ''; }
+  if (c === 'all') for (const k in hidden) hidden[k].clear(); else if (hidden[c]) hidden[c].clear();
+  paint();
+});
+$('#uf').addEventListener('change', e => { uf = e.target.value; paint(); });
+
+let sugIdx = -1, sugList = [];
+function suggest() {
+  const v = norm($('#q').value.trim());
+  q = v;
+  sugList = v ? T.map((t, i) => [t, i]).filter(([t]) => t._s.includes(v))
+    .sort(([a], [b]) => (norm(b.n).startsWith(v) - norm(a.n).startsWith(v)) || a.n.localeCompare(b.n, 'pt-BR')).slice(0, 8) : [];
+  sugIdx = -1;
+  $('#sugs').innerHTML = sugList.map(([t, i], k) => `<li role="option" data-i="${i}" data-k="${k}">${esc(t.n)} <small>${esc(t.e)} · ${esc(t.uf)}</small></li>`).join('');
+  paint();
+}
+let deb;
+$('#q').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(suggest, 120); });
+$('#q').addEventListener('keydown', e => {
+  const L = $('#sugs').children;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); if (!L.length) return;
+    sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length;
+    [...L].forEach((li, k) => li.classList.toggle('on', k === sugIdx));
+  } else if (e.key === 'Enter' && sugList.length) {
+    e.preventDefault(); select(sugList[Math.max(0, sugIdx)][1], true); $('#sugs').innerHTML = '';
+  } else if (e.key === 'Escape') $('#sugs').innerHTML = '';
+});
+$('#sugs').addEventListener('pointerdown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); select(+li.dataset.i, true); $('#sugs').innerHTML = ''; } });
+$('#q').addEventListener('blur', () => setTimeout(() => $('#sugs').innerHTML = '', 150));
+
+$('#tab thead').addEventListener('click', e => {
+  const k = e.target.closest('th')?.dataset.k; if (!k) return;
+  sortDir = k === sortK ? -sortDir : (k === 'a' ? -1 : 1); sortK = k; table();
+});
+$('#tab tbody').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+  select(+tr.dataset.i, true); box.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+});
+$('#prev').onclick = () => { page--; table(); };
+$('#next').onclick = () => { page++; table(); };
+
+// ---- carga dos dados
+const ring = r => 'M' + r.map(p => p[0] + ',' + p[1]).join('L') + 'Z';
+fetch('tis.json').then(r => r.json()).then(D => {
+  T = D.tis;
+  const br = document.createElementNS(NS, 'path');
+  br.setAttribute('d', ring(D.outline)); br.setAttribute('class', 'br');
+  $('#gbr').appendChild(br);
+  T.forEach((t, i) => {
+    t._s = norm([t.n, t.e, t.m, t.uf].join(' '));
+    const xs = t.g.flat().map(p => p[0]), ys = t.g.flat().map(p => p[1]);
+    t._b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', t.g.map(ring).join(''));
+    p.setAttribute('class', 'ti'); p.dataset.i = i;
+    gti.appendChild(p);
+    const list = [p];
+    const size = Math.max(t._b[2] - t._b[0], t._b[3] - t._b[1]);
+    if (size < 4) {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', (t._b[0] + t._b[2]) / 2); c.setAttribute('cy', (t._b[1] + t._b[3]) / 2);
+      c.setAttribute('class', 'dot'); c.dataset.i = i;
+      gdot.appendChild(c); list.push(c);
+      dots.push({el: c, small: w => size < 4 * w / 820});
+    }
+    els.push(list);
+  });
+  const ufs = [...new Set(T.map(t => t.uf))].sort();
+  $('#uf').insertAdjacentHTML('beforeend', ufs.map(u => `<option>${esc(u)}</option>`).join(''));
+  $('#load').remove();
+  setVB(); paint();
+}).catch(err => { $('#load').textContent = 'Não foi possível carregar os dados (' + err.message + ').'; });
+}
+</script>
+</body>
+</html>
